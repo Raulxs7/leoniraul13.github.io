@@ -1,0 +1,1147 @@
+`index.html`
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutShots - Fotos de Futsal Profissionais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #0ea5e9 100%);
+        }
+        
+        .photo-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            background: #1f2937;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .photo-card:hover {
+            transform: translateY(-5px);
+            border-color: #3b82f6;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .photo-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .photo-card:hover .photo-image {
+            transform: scale(1.05);
+        }
+        
+        .price-tag {
+            background: #3b82f6;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .add-to-cart {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .add-to-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .cart-item {
+            background: #1f2937;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .pix-modal {
+            background: rgba(0, 0, 0, 0.9);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .pix-content {
+            background: white;
+            color: #1f2937;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .pix-qr {
+            width: 200px;
+            height: 200px;
+            background: white;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px dashed #3b82f6;
+            border-radius: 10px;
+        }
+        
+        .cart-badge {
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .filter-btn {
+            background: #374151;
+            border: 1px solid #4b5563;
+            padding: 8px 20px;
+            border-radius: 25px;
+            color: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="fixed w-full bg-black/90 backdrop-blur-sm z-50 border-b border-gray-800">
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="text-2xl font-bold text-white">
+                    <span class="text-blue-500"><i class="fas fa-futbol"></i> Fut</span>Shots
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="#gallery" class="text-white hover:text-blue-400 transition-colors">Galeria</a>
+                    <a href="#about" class="text-white hover:text-blue-400 transition-colors">Sobre</a>
+                    
+                    <div class="relative">
+                        <button id="cartButton" class="text-white hover:text-blue-400 transition-colors">
+                            <i class="fas fa-shopping-cart text-xl"></i>
+                            <span id="cartBadge" class="cart-badge hidden">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient min-h-screen flex items-center pt-20">
+        <div class="container mx-auto px-6 py-20">
+            <div class="text-center">
+                <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                    Fotos de <span class="text-white">Futsal</span> Profissionais
+                </h1>
+                <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+                    Capturamos os melhores momentos do futsal com qualidade profissional. 
+                    Cada foto conta uma história de paixão, técnica e superação.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#gallery" class="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-blue-50 transition-colors">
+                        Ver Galeria
+                    </a>
+                    <button class="bg-blue-800 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-camera mr-2"></i>Encomendar Sessão
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-20 bg-gray-900">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-4">Galeria de Fotos</h2>
+            <p class="text-gray-400 text-center mb-12">Todas as fotos por apenas R$ 10,00 cada</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Foto 1 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400/1e40af/white?text=Jogada+de+ATAQUE" alt="Jogador de futsal realizando jogada de ataque com a bola no pé em quadra profissional" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Jogada de Ataque</h3>
+                        <p class="text-gray-400 mb-4">Momento decisivo de ataque com técnica apurada</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(1, 'Jogada de Ataque')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Foto 2 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400/3b82f6/white?text=DEFESA+HEROICA" alt="Goleiro de futsal fazendo defesa espetacular com alongamento máximo" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Defesa Heróica</h3>
+                        <p class="text-gray-400 mb-4">Goleiro em ação espetacular de defesa</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(2, 'Defesa Heróica')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Foto 3 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400/0ea5e9/white?text=GOL+MARAVILHA" alt="Jogador comemorando gol maravilhoso com braços abertos e expressão de vitória" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Gol Maravilha</h3>
+                        <p class="text-gray-400 mb-4">Celebração emocionante de gol decisivo</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(3, 'Gol Maravilha')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Foto 4 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400/1d4ed8/white?text=FINTA+PERFEITA" alt="Jogador executando finta perfeita deixando adversário para trás" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Finta Perfeita</h3>
+                        <p class="text-gray-400 mb-4">Drible técnico que engana a defesa</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(4, 'Finta Perfeita')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Foto 5 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400/2563eb/white?text=COMEMORACAO+EM+GRUPO" alt="Time completo comemorando vitória com abraços coletivos e alegria" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Comemoração em Grupo</h3>
+                        <p class="text-gray-400 mb-4">Momento de união e celebração da vitória</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(5, 'Comemoração em Grupo')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Foto 6 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://placehold.co/600x400/3b82f6/white?text=LANCE+AEREO" alt="Jogador saltando alto para disputa de bola aérea com técnica impressionante" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Lance Aéreo</h3>
+                        <p class="text-gray-400 mb-4">Disputa impressionante de bola aérea</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(6, 'Lance Aéreo')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-gray-800">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-4xl font-bold mb-6">Sobre o Fotógrafo</h2>
+                    <p class="text-gray-300 mb-6">
+                        Com mais de 10 anos de experiência em fotografia esportiva, especializo-me em capturar 
+                        os momentos mais emocionantes do futsal. Cada foto é tratada com cuidado profissional 
+                        para garantir a melhor qualidade.
+                    </p>
+                    <p class="text-gray-300 mb-8">
+                        Utilizo equipamento de última geração e técnicas avançadas de iluminação para criar 
+                        imagens que contam histórias e preservam memórias esportivas inesquecíveis.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="bg-blue-600 px-6 py-3 rounded-lg">
+                            <span class="font-semibold">+5.000</span>
+                            <p class="text-sm">Fotos Vendidas</p>
+                        </div>
+                        <div class="bg-blue-600 px-6 py-3 rounded-lg">
+                            <span class="font-semibold">+100</span>
+                            <p class="text-sm">Jogadores</p>
+                        </div>
+                        <div class="bg-blue-600 px-6 py-3 rounded-lg">
+                            <span class="font-semibold">+50</span>
+                            <p class="text-sm">Competições</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <img src="https://placehold.co/600x400/1e40af/white?text=FOTOGRAFO+PROFISSIONAL" alt="Fotógrafo profissional em ação durante jogo de futsal com equipamento completo" class="rounded-2xl shadow-2xl">
+                    <div class="absolute -bottom-6 -right-6 bg-blue-600 p-6 rounded-2xl shadow-2xl">
+                        <p class="text-white font-semibold">Qualidade Garantida</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="pix-modal">
+        <div class="pix-content">
+            <h3 class="text-2xl font-bold mb-4">Seu Carrinho</h3>
+            <div id="cartItems" class="mb-6 max-h-60 overflow-y-auto">
+                <!-- Itens do carrinho serão adicionados aqui -->
+            </div>
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-lg font-semibold">Total:</span>
+                <span id="cartTotal" class="text-2xl font-bold text-blue-600">R$ 0,00</span>
+            </div>
+            <button id="checkoutButton" class="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold w-full mb-4">
+                <i class="fas fa-qrcode mr-2"></i>Pagar com PIX
+            </button>
+            <button id="closeCart" class="text-gray-600 hover:text-gray-800">Continuar Comprando</button>
+        </div>
+    </div>
+
+    <!-- PIX Payment Modal -->
+    <div id="pixModal" class="pix-modal">
+        <div class="pix-content">
+            <h3 class="text-2xl font-bold mb-4">Pagamento via PIX</h3>
+            <p class="text-gray-600 mb-4">Escaneie o QR Code ou copie a chave PIX</p>
+            
+            <div class="pix-qr mb-4">
+                <span class="text-gray-400">QR Code PIX</span>
+            </div>
+            
+            <div class="bg-gray-100 p-4 rounded-lg mb-6">
+                <p class="text-sm text-gray-600 mb-2">Chave PIX (Copie e cole no seu app):</p>
+                <div class="flex items-center justify-between bg-white p-3 rounded border">
+                    <span id="pixKey" class="text-sm font-mono">00020126330014br.gov.bcb.pix011111139976486520400005303986540510.005802BR5924Leoni Raul Gomes de Andr6009Sao Paulo610901227-20062240520daqr143356135837693763045B47</span>
+                    <button onclick="copyPixKey()" class="text-blue-600 hover:text-blue-800 ml-2">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="bg-yellow-100 border border-yellow-200 p-3 rounded-lg mb-6">
+                <p class="text-yellow-800 text-sm">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    Após o pagamento, suas fotos serão liberadas em até 24h.
+                </p>
+            </div>
+            
+            <button id="confirmPayment" class="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold w-full mb-4">
+                <i class="fas fa-check mr-2"></i>Já efetuei o pagamento
+            </button>
+            <button id="closePix" class="text-gray-600 hover:text-gray-800">Voltar ao Carrinho</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 py-12 border-t border-gray-800">
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <div class="text-2xl font-bold text-white mb-4">
+                    <span class="text-blue-500"><i class="fas fa-futbol"></i> Fut</span>Shots
+                </div>
+                <p class="text-gray-400 mb-6">Capturando a emoção do futsal profissional</p>
+                <div class="flex justify-center space-x-6 mb-6">
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">
+                        <i class="fab fa-whatsapp text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </a>
+                </div>
+                <p class="text-gray-500 text-sm">© 2024 FutShots. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Carrinho de compras
+        let cart = [];
+        const PRICE_PER_PHOTO = 10.00;
+
+        // Elementos do DOM
+        const cartButton = document.getElementById('cartButton');
+        const cartBadge = document.getElementById('cartBadge');
+        const cartModal = document.getElementById('cartModal');
+        const cartItems = document.getElementById('cartItems');
+        const cartTotal = document.getElementById('cartTotal');
+        const checkoutButton = document.getElementById('checkoutButton');
+        const closeCart = document.getElementById('closeCart');
+        const pixModal = document.getElementById('pixModal');
+        const closePix = document.getElementById('closePix');
+        const confirmPayment = document.getElementById('confirmPayment');
+
+        // Função para adicionar item ao carrinho
+        function addToCart(id, title) {
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (!existingItem) {
+                cart.push({
+                    id: id,
+                    title: title,
+                    price: PRICE_PER_PHOTO,
+                    quantity: 1
+                });
+                
+                updateCartBadge();
+                showNotification(`${title} adicionado ao carrinho!`);
+            } else {
+                showNotification('Esta foto já está no carrinho!');
+            }
+        }
+
+        // Função para atualizar badge do carrinho
+        function updateCartBadge() {
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            cartBadge.textContent = totalItems;
+            cartBadge.classList.toggle('hidden', totalItems === 0);
+        }
+
+        // Função para mostrar notificação
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-6 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Função para atualizar carrinho
+        function updateCart() {
+            cartItems.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold">${item.title}</h4>
+                            <p class="text-gray-400">R$ ${item.price.toFixed(2)} × ${item.quantity}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="font-bold">R$ ${itemTotal.toFixed(2)}</span>
+                            <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+            
+            cartTotal.textContent = `R$ ${total.toFixed(2)}`;
+            checkoutButton.disabled = cart.length === 0;
+        }
+
+        // Função para remover item do carrinho
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+            updateCartBadge();
+        }
+
+        // Função para copiar chave PIX
+        function copyPixKey() {
+            const pixKey = document.getElementById('pixKey').textContent;
+            navigator.clipboard.writeText(pixKey).then(() => {
+                alert('Chave PIX copiada com sucesso!');
+            });
+        }
+
+        // Event Listeners
+        cartButton.addEventListener('click', () => {
+            updateCart();
+            cartModal.style.display = 'flex';
+        });
+
+        closeCart.addEventListener('click', () => {
+            cartModal.style.display = 'none';
+        });
+
+        checkoutButton.addEventListener('click', () => {
+            cartModal.style.display = 'none';
+            pixModal.style.display = 'flex';
+        });
+
+        closePix.addEventListener('click', () => {
+            pixModal.style.display = 'none';
+            cartModal.style.display = 'flex';
+        });
+
+        confirmPayment.addEventListener('click', () => {
+            alert('Obrigado pela compra! Suas fotos serão enviadas em até 24h após a confirmação do pagamento.');
+            cart = [];
+            updateCartBadge();
+            pixModal.style.display = 'none';
+        });
+
+        // Fechar modais clicando fora
+        [cartModal, pixModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+
+        // Inicializar badge do carrinho
+        updateCartBadge();
+    </script>
+</body>
+</html>
+
+```
+
+🎨 **Generating images based on descriptions...**
+
+✅ **Images generated successfully! Here's your updated content:**
+
+`index.html`
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutShots - Fotos de Futsal Profissionais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #0ea5e9 100%);
+        }
+        
+        .photo-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            background: #1f2937;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .photo-card:hover {
+            transform: translateY(-5px);
+            border-color: #3b82f6;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .photo-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .photo-card:hover .photo-image {
+            transform: scale(1.05);
+        }
+        
+        .price-tag {
+            background: #3b82f6;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .add-to-cart {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .add-to-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .cart-item {
+            background: #1f2937;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .pix-modal {
+            background: rgba(0, 0, 0, 0.9);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .pix-content {
+            background: white;
+            color: #1f2937;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .pix-qr {
+            width: 200px;
+            height: 200px;
+            background: white;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px dashed #3b82f6;
+            border-radius: 10px;
+        }
+        
+        .cart-badge {
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .filter-btn {
+            background: #374151;
+            border: 1px solid #4b5563;
+            padding: 8px 20px;
+            border-radius: 25px;
+            color: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="fixed w-full bg-black/90 backdrop-blur-sm z-50 border-b border-gray-800">
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="text-2xl font-bold text-white">
+                    <span class="text-blue-500"><i class="fas fa-futbol"></i> Fut</span>Shots
+                </div>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="#gallery" class="text-white hover:text-blue-400 transition-colors">Galeria</a>
+                    <a href="#about" class="text-white hover:text-blue-400 transition-colors">Sobre</a>
+                    
+                    <div class="relative">
+                        <button id="cartButton" class="text-white hover:text-blue-400 transition-colors">
+                            <i class="fas fa-shopping-cart text-xl"></i>
+                            <span id="cartBadge" class="cart-badge hidden">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient min-h-screen flex items-center pt-20">
+        <div class="container mx-auto px-6 py-20">
+            <div class="text-center">
+                <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                    Fotos de <span class="text-white">Futsal</span> Profissionais
+                </h1>
+                <p class="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+                    Capturamos os melhores momentos do futsal com qualidade profissional. 
+                    Cada foto conta uma história de paixão, técnica e superação.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#gallery" class="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-blue-50 transition-colors">
+                        Ver Galeria
+                    </a>
+                    <button class="bg-blue-800 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-camera mr-2"></i>Encomendar Sessão
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-20 bg-gray-900">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-4">Galeria de Fotos</h2>
+            <p class="text-gray-400 text-center mb-12">Todas as fotos por apenas R$ 10,00 cada</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Foto 1 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/62efc69c-8116-4bf1-ac13-24e8fc67772b.png" alt="Jogador de futsal realizando jogada de ataque com a bola no pé em quadra profissional" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Jogada de Ataque</h3>
+                        <p class="text-gray-400 mb-4">Momento decisivo de ataque com técnica apurada</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(1, 'Jogada de Ataque')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Foto 2 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/142e2e28-6ec2-45c5-9e92-038abb157924.png" alt="Goleiro de futsal fazendo defesa espetacular com alongamento máximo" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Defesa Heróica</h3>
+                        <p class="text-gray-400 mb-4">Goleiro em ação espetacular de defesa</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(2, 'Defesa Heróica')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Foto 3 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/877c2f9a-c75b-42dd-8f05-398ac9bd1be3.png" alt="Jogador comemorando gol maravilhoso com braços abertos e expressão de vitória" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Gol Maravilha</h3>
+                        <p class="text-gray-400 mb-4">Celebração emocionante de gol decisivo</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(3, 'Gol Maravilha')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Foto 4 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0cb6d8f5-7d31-4516-8edd-77642de44f88.png" alt="Jogador executando finta perfeita deixando adversário para trás" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Finta Perfeita</h3>
+                        <p class="text-gray-400 mb-4">Drible técnico que engana a defesa</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(4, 'Finta Perfeita')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Foto 5 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a5609cb3-1710-4985-99fa-509bbe6e612d.png" alt="Time completo comemorando vitória com abraços coletivos e alegria" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Comemoração em Grupo</h3>
+                        <p class="text-gray-400 mb-4">Momento de união e celebração da vitória</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(5, 'Comemoração em Grupo')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Foto 6 -->
+                <div class="photo-card">
+                    <div class="relative overflow-hidden">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/76ac7381-3c95-4046-99e2-886f95fb68d2.png" alt="Jogador saltando alto para disputa de bola aérea com técnica impressionante" class="photo-image">
+                        <div class="absolute top-4 right-4 price-tag">R$ 10,00</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">Lance Aéreo</h3>
+                        <p class="text-gray-400 mb-4">Disputa impressionante de bola aérea</p>
+                        <button class="add-to-cart w-full" onclick="addToCart(6, 'Lance Aéreo')">
+                            <i class="fas fa-cart-plus mr-2"></i>Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-gray-800">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-4xl font-bold mb-6">Sobre o Fotógrafo</h2>
+                    <p class="text-gray-300 mb-6">
+                        Com mais de 10 anos de experiência em fotografia esportiva, especializo-me em capturar 
+                        os momentos mais emocionantes do futsal. Cada foto é tratada com cuidado profissional 
+                        para garantir a melhor qualidade.
+                    </p>
+                    <p class="text-gray-300 mb-8">
+                        Utilizo equipamento de última geração e técnicas avançadas de iluminação para criar 
+                        imagens que contam histórias e preservam memórias esportivas inesquecíveis.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="bg-blue-600 px-6 py-3 rounded-lg">
+                            <span class="font-semibold">+5.000</span>
+                            <p class="text-sm">Fotos Vendidas</p>
+                        </div>
+                        <div class="bg-blue-600 px-6 py-3 rounded-lg">
+                            <span class="font-semibold">+100</span>
+                            <p class="text-sm">Jogadores</p>
+                        </div>
+                        <div class="bg-blue-600 px-6 py-3 rounded-lg">
+                            <span class="font-semibold">+50</span>
+                            <p class="text-sm">Competições</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c6e56f6f-062f-4041-a642-f680771c02b3.png" alt="Fotógrafo profissional em ação durante jogo de futsal com equipamento completo" class="rounded-2xl shadow-2xl">
+                    <div class="absolute -bottom-6 -right-6 bg-blue-600 p-6 rounded-2xl shadow-2xl">
+                        <p class="text-white font-semibold">Qualidade Garantida</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="pix-modal">
+        <div class="pix-content">
+            <h3 class="text-2xl font-bold mb-4">Seu Carrinho</h3>
+            <div id="cartItems" class="mb-6 max-h-60 overflow-y-auto">
+                <!-- Itens do carrinho serão adicionados aqui -->
+            </div>
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-lg font-semibold">Total:</span>
+                <span id="cartTotal" class="text-2xl font-bold text-blue-600">R$ 0,00</span>
+            </div>
+            <button id="checkoutButton" class="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold w-full mb-4">
+                <i class="fas fa-qrcode mr-2"></i>Pagar com PIX
+            </button>
+            <button id="closeCart" class="text-gray-600 hover:text-gray-800">Continuar Comprando</button>
+        </div>
+    </div>
+
+    <!-- PIX Payment Modal -->
+    <div id="pixModal" class="pix-modal">
+        <div class="pix-content">
+            <h3 class="text-2xl font-bold mb-4">Pagamento via PIX</h3>
+            <p class="text-gray-600 mb-4">Escaneie o QR Code ou copie a chave PIX</p>
+            
+            <div class="pix-qr mb-4">
+                <span class="text-gray-400">QR Code PIX</span>
+            </div>
+            
+            <div class="bg-gray-100 p-4 rounded-lg mb-6">
+                <p class="text-sm text-gray-600 mb-2">Chave PIX (Copie e cole no seu app):</p>
+                <div class="flex items-center justify-between bg-white p-3 rounded border">
+                    <span id="pixKey" class="text-sm font-mono">00020126330014br.gov.bcb.pix011111139976486520400005303986540510.005802BR5924Leoni Raul Gomes de Andr6009Sao Paulo610901227-20062240520daqr143356135837693763045B47</span>
+                    <button onclick="copyPixKey()" class="text-blue-600 hover:text-blue-800 ml-2">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="bg-yellow-100 border border-yellow-200 p-3 rounded-lg mb-6">
+                <p class="text-yellow-800 text-sm">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    Após o pagamento, suas fotos serão liberadas em até 24h.
+                </p>
+            </div>
+            
+            <button id="confirmPayment" class="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold w-full mb-4">
+                <i class="fas fa-check mr-2"></i>Já efetuei o pagamento
+            </button>
+            <button id="closePix" class="text-gray-600 hover:text-gray-800">Voltar ao Carrinho</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 py-12 border-t border-gray-800">
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <div class="text-2xl font-bold text-white mb-4">
+                    <span class="text-blue-500"><i class="fas fa-futbol"></i> Fut</span>Shots
+                </div>
+                <p class="text-gray-400 mb-6">Capturando a emoção do futsal profissional</p>
+                <div class="flex justify-center space-x-6 mb-6">
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">
+                        <i class="fab fa-whatsapp text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-colors">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </a>
+                </div>
+                <p class="text-gray-500 text-sm">© 2024 FutShots. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Carrinho de compras
+        let cart = [];
+        const PRICE_PER_PHOTO = 10.00;
+
+        // Elementos do DOM
+        const cartButton = document.getElementById('cartButton');
+        const cartBadge = document.getElementById('cartBadge');
+        const cartModal = document.getElementById('cartModal');
+        const cartItems = document.getElementById('cartItems');
+        const cartTotal = document.getElementById('cartTotal');
+        const checkoutButton = document.getElementById('checkoutButton');
+        const closeCart = document.getElementById('closeCart');
+        const pixModal = document.getElementById('pixModal');
+        const closePix = document.getElementById('closePix');
+        const confirmPayment = document.getElementById('confirmPayment');
+
+        // Função para adicionar item ao carrinho
+        function addToCart(id, title) {
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (!existingItem) {
+                cart.push({
+                    id: id,
+                    title: title,
+                    price: PRICE_PER_PHOTO,
+                    quantity: 1
+                });
+                
+                updateCartBadge();
+                showNotification(`${title} adicionado ao carrinho!`);
+            } else {
+                showNotification('Esta foto já está no carrinho!');
+            }
+        }
+
+        // Função para atualizar badge do carrinho
+        function updateCartBadge() {
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            cartBadge.textContent = totalItems;
+            cartBadge.classList.toggle('hidden', totalItems === 0);
+        }
+
+        // Função para mostrar notificação
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-6 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Função para atualizar carrinho
+        function updateCart() {
+            cartItems.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold">${item.title}</h4>
+                            <p class="text-gray-400">R$ ${item.price.toFixed(2)} × ${item.quantity}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="font-bold">R$ ${itemTotal.toFixed(2)}</span>
+                            <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+            
+            cartTotal.textContent = `R$ ${total.toFixed(2)}`;
+            checkoutButton.disabled = cart.length === 0;
+        }
+
+        // Função para remover item do carrinho
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+            updateCartBadge();
+        }
+
+        // Função para copiar chave PIX
+        function copyPixKey() {
+            const pixKey = document.getElementById('pixKey').textContent;
+            navigator.clipboard.writeText(pixKey).then(() => {
+                alert('Chave PIX copiada com sucesso!');
+            });
+        }
+
+        // Event Listeners
+        cartButton.addEventListener('click', () => {
+            updateCart();
+            cartModal.style.display = 'flex';
+        });
+
+        closeCart.addEventListener('click', () => {
+            cartModal.style.display = 'none';
+        });
+
+        checkoutButton.addEventListener('click', () => {
+            cartModal.style.display = 'none';
+            pixModal.style.display = 'flex';
+        });
+
+        closePix.addEventListener('click', () => {
+            pixModal.style.display = 'none';
+            cartModal.style.display = 'flex';
+        });
+
+        confirmPayment.addEventListener('click', () => {
+            alert('Obrigado pela compra! Suas fotos serão enviadas em até 24h após a confirmação do pagamento.');
+            cart = [];
+            updateCartBadge();
+            pixModal.style.display = 'none';
+        });
+
+        // Fechar modais clicando fora
+        [cartModal, pixModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+
+        // Inicializar badge do carrinho
+        updateCartBadge();
+    </script>
+</body>
+</html>
+
+```
